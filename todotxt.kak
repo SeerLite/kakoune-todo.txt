@@ -83,10 +83,10 @@ provide-module todotxt %{
             hook -group todotxt-filter-update "buffer=%opt{todotxt_file_buffer}" NormalIdle .* %{
                 todotxt-update-filter-buffer *todotxt-filter*
             }
-            set-option buffer todotxt_filter_yank_command %exp{
-                execute-keys '%%' <a-s> <a-K> '^x ' <ret> <a-k> %arg{1} <ret>
+            set-option buffer todotxt_filter_yank_command %exp{%{
+                execute-keys '%' <a-s> <a-K> '^x ' <ret> <a-k> %[}%arg{1}%{] <ret>
                 execute-keys '"' r y
-            }
+            }}
             execute-keys '%' | %{printf '%s' "$kak_reg_r"} <ret>
             set-option buffer readonly true
         }
@@ -125,7 +125,7 @@ provide-module todotxt %{
             execute-keys '%' | "sort -s" <ret>
             execute-keys '%' s '^\d+ ' <ret> d
             set-option buffer todotxt_filter_yank_command %{
-                execute-keys '%%' <a-s> <a-K> '^x ' <ret> <a-k> '\bdue:\S+\b' <ret>
+                execute-keys '%' <a-s> <a-K> '^x ' <ret> <a-k> '\bdue:\S+\b' <ret>
                 execute-keys '"' r y
                 evaluate-commands -draft %{
                     edit -scratch *todotxt-tmp*
