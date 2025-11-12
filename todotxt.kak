@@ -37,26 +37,6 @@ provide-module todotxt %{
         execute-keys ';'
     }
 
-    declare-option -hidden str todotxt_filter_yank_command
-
-    define-command -hidden todotxt-update-filter-buffer -params 1 %{
-        evaluate-commands -save-regs rc -draft -buffer %arg{1} %{
-            evaluate-commands -buffer %opt{todotxt_file_buffer} %opt{todotxt_filter_yank_command}
-
-            # Merge selections
-            evaluate-commands -draft %{
-                edit -scratch *todotxt-tmp*
-                execute-keys '"' r <a-P> gj d
-                execute-keys '%' '"' r y
-                delete-buffer *todotxt-tmp*
-            }
-
-            set-option buffer readonly false
-            execute-keys '%' | %{printf '%s' "$kak_reg_r"} <ret>
-            set-option buffer readonly true
-        }
-    }
-
     define-command -docstring 'filter todo entries' todotxt-filter -params 1 %{
         evaluate-commands -save-regs rb -draft %{
             set-register b %val{bufname}
@@ -79,14 +59,6 @@ provide-module todotxt %{
                 set-option buffer todotxt_file_buffer %reg{b}
                 map buffer normal <ret> ':todotxt-filter-jump<ret>'
             }
-            remove-hooks "buffer=%opt{todotxt_file_buffer}" todotxt-filter-update
-            hook -group todotxt-filter-update "buffer=%opt{todotxt_file_buffer}" NormalIdle .* %{
-                todotxt-update-filter-buffer *todotxt-filter*
-            }
-            set-option buffer todotxt_filter_yank_command %exp{%{
-                execute-keys '%' <a-s> <a-K> '^x ' <ret> <a-k> %[}%arg{1}%{] <ret>
-                execute-keys '"' r y
-            }}
             execute-keys '%' | %{printf '%s' "$kak_reg_r"} <ret>
             set-option buffer readonly true
         }
@@ -116,27 +88,10 @@ provide-module todotxt %{
                 set-option buffer todotxt_file_buffer %reg{b}
                 map buffer normal <ret> ':todotxt-filter-jump<ret>'
             }
-            remove-hooks "buffer=%opt{todotxt_file_buffer}" todotxt-filter-due-update
-            hook -group todotxt-filter-due-update "buffer=%opt{todotxt_file_buffer}" NormalIdle .* %{
-                todotxt-update-filter-buffer *todotxt-filter-due*
-            }
             execute-keys '%' | %{printf '%s' "$kak_reg_r"} <ret>
             execute-keys '%' 1 s '\bdue:(\S+)\b' <ret> y gh P a ' ' <esc> H s '\D' <ret> d
             execute-keys '%' | "sort -s" <ret>
             execute-keys '%' s '^\d+ ' <ret> d
-            set-option buffer todotxt_filter_yank_command %{
-                execute-keys '%' <a-s> <a-K> '^x ' <ret> <a-k> '\bdue:\S+\b' <ret>
-                execute-keys '"' r y
-                evaluate-commands -draft %{
-                    edit -scratch *todotxt-tmp*
-                    execute-keys '"' r <a-P> gj d
-                    execute-keys '%' 1 s '\bdue:(\S+)\b' <ret> y gh P a ' ' <esc> H s '\D' <ret> d
-                    execute-keys '%' | "sort -s" <ret>
-                    execute-keys '%' s '^\d+ ' <ret> d
-                    execute-keys '%' '"' r y
-                    delete-buffer *todotxt-tmp*
-                }
-            }
             set-option buffer readonly true
         }
         buffer *todotxt-filter-due*
