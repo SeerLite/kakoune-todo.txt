@@ -114,10 +114,10 @@ evaluate-commands %sh{
     done
 }
 # Key/value tags
-add-highlighter shared/todotxt/key-value regex "([^:|^ ]+:)([^ |^\n]+)" 0:string 1:variable
+add-highlighter shared/todotxt/key-value regex "([^: \d][^: ]*:)([^ \n]+)" 0:string 1:variable
 # Project (+) and context (@) tags
-add-highlighter shared/todotxt/function regex "(\+[^\+|^ |^\n]+)" 0:function
-add-highlighter shared/todotxt/meta regex "(@[^\+|^ |^\n]+)" 0:meta
+add-highlighter shared/todotxt/function regex "(\+[^\+ \n]+)" 0:function
+add-highlighter shared/todotxt/meta regex "(@[^\+ \n]+)" 0:meta
 # Dates
 add-highlighter shared/todotxt/date regex "(\d{4}-\d{2}-\d{2})" 0:TodotxtDate
 
